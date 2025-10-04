@@ -1,3 +1,6 @@
+require("dotenv").config()
+const bcrypt = require("bcrypt")
+const jwt = require("jsonwebtoken")
 const mongoose = required('mongoose')
 
 const userSchema = new mongoose.Schema({
@@ -27,5 +30,36 @@ const userSchema = new mongoose.Schema({
 }, {
     timestamps: true
 })
+
+
+// schama methods
+
+userSchema.pre("save", async function (next) {
+    if (!this.isModified("password")) return next();
+    const salt = await bcrypt.genSalt(10)
+    this.password = await bcrypt.hash(this.password, salt)
+    next()
+})
+
+userSchema.methods.createAccessToken = function () {
+    return jwt.sign(
+        { userId: this._id, name: this.name },
+        process.env.JWT_SECRET,
+        { expiresIn: "5m" }
+    )
+}
+
+userSchema.methods.createRefreshToken = function () {
+    return jwt.sign(
+        { userId: this._id, name: this.name },
+        process.env.JWT_SECRET,
+        { expiresIn: "7d" }
+    )
+}
+
+userSchema.methods.comparePassword = async function (candidatePassword) {
+    const isMatch = await bcrypt.compare(candidatePassword, this.password)
+    return isMatch
+}
 
 module.exports = mongoose.model('User', userSchema)
