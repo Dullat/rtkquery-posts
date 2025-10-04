@@ -61,7 +61,29 @@ const updatePost = async (req, res) => {
     })
 }
 
+const deletePost = async(req, res) => {
+    const {postId} = req.body
+
+    if(!postId){
+        throw new BadRequestError("No post Id provided...")
+    }
+
+    const post = await postModel.findById(postId)
+
+    if(!post) {
+        throw new BadRequestError("Post does not exist...")
+    }
+
+    await postModel.findByIdAndDelete(postId)
+
+    res.status(200).json({
+        success: true,
+        message: "Post deleted successfully...",
+    })
+}
+
 module.exports = {
     createPost,
-    updatePost
+    updatePost,
+    deletePost
 }
