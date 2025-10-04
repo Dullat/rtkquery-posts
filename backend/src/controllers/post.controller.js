@@ -61,16 +61,16 @@ const updatePost = async (req, res) => {
     })
 }
 
-const deletePost = async(req, res) => {
-    const {postId} = req.body
+const deletePost = async (req, res) => {
+    const { postId } = req.body
 
-    if(!postId){
+    if (!postId) {
         throw new BadRequestError("No post Id provided...")
     }
 
     const post = await postModel.findById(postId)
 
-    if(!post) {
+    if (!post) {
         throw new BadRequestError("Post does not exist...")
     }
 
@@ -82,8 +82,59 @@ const deletePost = async(req, res) => {
     })
 }
 
+const patchReactions = async (req, res) => {
+    const { postId, userId, reaction, operationType } = req.body
+
+    if (!postId || !userId || !reaction) {
+        throw new BadRequestError("Missing postId, userId or reaction")
+    }
+
+    const allowedReactions = ["heart", "rocket", "thumbsup"];
+    if (!allowedReactions.includes(reaction)) {
+        throw new BadRequestError("Invalid reaction type");
+    }
+
+    const post = await postModel.findById(postId)
+
+    if (!post) {
+        throw new BadRequestError("Post does not exist...")
+    }
+
+    let updatedPost;
+
+    if (operationType === "add-reaction") {
+        updatedPost = await postModel.findByIdAndUpdate(postId, {
+            $addToSet: { [`reactions.${reaction}`]: userId }
+        }, {
+            new: true
+        })
+    } else if (operationType === "remove-reaction") {
+        updatedPost = await postModel.findByIdAndUpdate(postId, {
+            $pull: {
+                [`reactions.${reaction}`]: userId
+            }
+        }, {
+            new: true
+        })
+    } else {
+        throw new BadRequestError("something went wrong")
+    }
+
+    console.log(updatedPost)
+
+    res.status(200).json(
+        {
+            success: true,
+            message: "Reaction updated successfully...",
+            post: updatedPost
+        }
+    )
+}
+
+
 module.exports = {
     createPost,
     updatePost,
-    deletePost
+    deletePost,
+    patchReactions
 }
