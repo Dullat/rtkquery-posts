@@ -34,6 +34,34 @@ const createPost = async (req, res) => {
     })
 }
 
+const updatePost = async (req, res) => {
+    const { postId, title, content } = req.body
+
+    if (!postId || !title || !content) {
+        throw new BadRequestError("Please provide title and content...")
+    }
+
+    const post = await postModel.findById(postId)
+
+    if (!post) {
+        throw new BadRequestError("Post does not exist...")
+    }
+
+    const updatePost = await postModel.findByIdAndUpdate(postId, {
+        title: title,
+        content: content
+    }, {
+        new: true
+    })
+
+    res.status(200).json({
+        success: true,
+        message: "Post updated successfully",
+        post: updatePost
+    })
+}
+
 module.exports = {
-    createPost
+    createPost,
+    updatePost
 }
