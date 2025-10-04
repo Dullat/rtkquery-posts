@@ -131,10 +131,46 @@ const patchReactions = async (req, res) => {
     )
 }
 
+const getPostById = async (req, res) => {
+    const { postId } = req.params;
+
+    if (!postId) {
+        throw new BadRequestError("No postId provided");
+    }
+
+    const post = await postModel.findById(postId)
+        .populate("author", "firstname lastname email")
+        .lean()
+
+    if (!post) {
+        throw new NotFoundError("Post not found");
+    }
+
+    res.status(200).json({
+        success: true,
+        post,
+    })
+}
+
+const getAllPosts = async (req, res) => {
+    const posts = await postModel.find({})
+        .populate("author", "firstname lastname email")
+        .sort({ createdAt: -1 })
+        .lean();
+
+    res.status(200).json({
+        success: true,
+        total: posts.length,
+        posts,
+    })
+}
+
 
 module.exports = {
     createPost,
     updatePost,
     deletePost,
-    patchReactions
+    patchReactions,
+    getAllPosts,
+    getPostById
 }
