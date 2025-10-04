@@ -9,6 +9,7 @@ const errorHandler = require('./middleware/error.middleware')
 
 // importing routes
 const userRouter = require("./routes/auth.route")
+const postRouter = require("./routes/post.route")
 
 // ############### middleware ###########################################
 app.use(cookieParser())
@@ -20,6 +21,7 @@ app.use(express.json())
 
 // ############### Serving ##############################################
 app.use("/api/auth", userRouter)
+app.use("/api", postRouter)
 
 // status
 app.get("/status", (req, res) => {
