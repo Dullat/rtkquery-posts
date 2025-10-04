@@ -1,7 +1,7 @@
 require("dotenv").config()
-const bcrypt = require("bcrypt")
+const bcrypt = require("bcryptjs")
 const jwt = require("jsonwebtoken")
-const mongoose = required('mongoose')
+const mongoose = require('mongoose')
 
 const userSchema = new mongoose.Schema({
     firstname: {
