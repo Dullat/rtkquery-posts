@@ -133,7 +133,80 @@ const loginUser = async (req, res) => {
     })
 }
 
+const refreshAccessToken = async (req, res) => {
+    const userId = req.userId
+    const oldRefreshToken = req.cookies.refreshToken || req.headers.authorization?.replace("Bearer ", "")
+
+    const user = await userModel.findById(userId).select("-password")
+
+    if (!user) {
+        throw new BadRequestError("User does not exist...")
+    }
+
+    const accessToken = genAccessToken(user)
+    const refreshToken = genRefreshToken(user)
+
+    const updatedRefreshToken = await userTokenModel.findOneAndUpdate(
+        { userId: user._id, refreshToken: oldRefreshToken },
+        {
+            refreshToken: refreshToken,
+            lastUsed: Date.now(),
+            expiresAt: new Date(Date.now() + 1000 * 60 * 60 * 24 * 7)
+        }
+    )
+
+    res
+        .cookie("accessToken", accessToken, {
+            httpOnly: true,
+            sameSite: "none",
+            secure: true,
+            maxAge: 1000 * 60 * 5
+        })
+        .cookie("refreshToken", refreshToken, {
+            httpOnly: true,
+            secure: true,
+            sameSite: "none",
+            maxAge: 1000 * 60 * 60 * 24 * 7,
+            path: "/api/auth"
+        })
+
+    res.status(200).json({
+        success: true,
+        message: "User tokens updated successfully",
+        accessToken: accessToken,
+        refreshToken: refreshToken,
+        user: user
+    })
+}
+
+const userLogins = async (req, res) => {
+    const { userId } = req.body
+    const adminId = req.userId
+
+    if (!userId) {
+        throw new BadRequestError("No userId provided...")
+    }
+
+    const admin = await userModel.findOne({ _id: adminId, role: "admin" })
+
+    if (!admin) {
+        throw new UnauthenticatedError("You are not admin...")
+    }
+
+    const userLogins = await userTokenModel.find({ userId: userId }).select("createdAt ip lastUsed userAgent")
+
+    res.status(200).json(
+        {
+            success: true,
+            message: "User logins fetched...",
+            userLogins: userLogins
+        }
+    )
+}
+
 module.exports = {
     registerUser,
-    loginUser
+    loginUser,
+    refreshAccessToken,
+    userLogins
 }
