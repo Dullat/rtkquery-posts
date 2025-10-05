@@ -8,8 +8,9 @@ const NotFoundError = require('./errors/notfound.error')
 const errorHandler = require('./middleware/error.middleware')
 
 // importing routes
-const userRouter = require("./routes/auth.route")
+const authRouter = require("./routes/auth.route")
 const postRouter = require("./routes/post.route")
+const userRouter = require("./routes/user.route")
 
 // ############### middleware ###########################################
 app.use(cookieParser())
@@ -20,8 +21,9 @@ app.use(cors({
 app.use(express.json())
 
 // ############### Serving ##############################################
-app.use("/api/auth", userRouter)
+app.use("/api/auth", authRouter)
 app.use("/api", postRouter)
+app.use("/api", userRouter)
 
 // status
 app.get("/status", (req, res) => {
