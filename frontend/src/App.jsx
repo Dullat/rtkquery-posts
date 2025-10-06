@@ -5,7 +5,7 @@ function App() {
 
   return (
     <>
-      <p className='dark:text-white bg-black'>Im runing</p>
+      <p className='dark:text-white bg-black'>Not in user Skipped...</p>
     </>
   )
 }
