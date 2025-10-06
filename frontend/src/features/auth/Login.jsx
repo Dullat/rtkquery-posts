@@ -1,16 +1,21 @@
 import React, { useState } from 'react'
 import { useLoginMutation } from './authApiSlice'
+import { useDispatch } from 'react-redux'
+import { setCredentials } from './authSlice'
 
 const Login = () => {
+    const dispatch = useDispatch()
+
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
-    
-    const [login, {isLoading}] = useLoginMutation()
+
+    const [login, { isLoading }] = useLoginMutation()
 
     const handleSubmit = async (e) => {
         e.preventDefault()
         try {
-            const res = await login({email, password})
+            const res = await login({ email, password })
+            dispatch(setCredentials({ user: res.data.user, accessToken: res.data.accessToken }))
             console.log(res)
         } catch (error) {
             console.log(error)
@@ -28,7 +33,11 @@ const Login = () => {
                     <label htmlFor="passwird">password</label>
                     <input onChange={(e) => setPassword(e.target.value)} value={(password)} />
                 </div>
-                <button type='submit'>login</button>
+                <button type='submit'>
+                    {
+                        isLoading ? "Logging in..." : "Log-in"
+                    }
+                </button>
             </form>
         </div>
     )
