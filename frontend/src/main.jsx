@@ -5,11 +5,13 @@ import { Provider } from 'react-redux'
 import store from './app/store.js'
 
 import RootLayout from './layouts/RootLayout.jsx'
+import Login from './features/auth/Login.jsx'
 
 const router = createBrowserRouter(
   createRoutesFromElements(
     <Route path='/' element={<RootLayout />} >
       <Route index element={<p>hi this is main page</p>} />
+      <Route path="/login" element={<Login />} />
     </Route>
   )
 )

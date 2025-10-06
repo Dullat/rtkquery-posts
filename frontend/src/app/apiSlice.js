@@ -2,7 +2,7 @@ import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react"
 
 const baseQuery = fetchBaseQuery({
     baseUrl: "http://localhost:3500/api",
-    credentials: true,
+    credentials: "include",
     prepareHeaders: (headers, { getState }) => {
         const token = getState().auth.refreshToken
 
@@ -24,7 +24,8 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
 
         if (refreshResult?.data) {
             const newToken = refreshResult.data.accessToken
-            api.dispatch(setCredentials({ accessToken: newToken }))
+            const user = refreshResult.data.user
+            api.dispatch(setCredentials({ user: user, accessToken: newToken }))
 
             result = baseQuery(args, api, extraOptions)
         } else {
