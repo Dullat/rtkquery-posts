@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { useLoginMutation } from './authApiSlice'
+import { useLoginMutation } from './authApi'
 import { useDispatch } from 'react-redux'
 import { setCredentials } from './authSlice'
 
