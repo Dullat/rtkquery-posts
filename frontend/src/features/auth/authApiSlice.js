@@ -1,6 +1,6 @@
-import { authSlice } from "../../app/apiSlice";
+import { apiSlice } from "../../app/apiSlice";
 
-export const authApiSlice = authSlice.injectEndpoints({
+export const authApiSlice = apiSlice.injectEndpoints({
     endpoints: builder => ({
         login: builder.mutation({
             query: (credentials) => ({

@@ -1,11 +1,11 @@
 import { configureStore } from "@reduxjs/toolkit";
 import authReducer from "../features/auth/authSlice"
-import { authSlice as authApiSlice } from "./apiSlice"
+import { apiSlice } from "./apiSlice"
 
 const store = configureStore({
     reducer: {
         auth: authReducer,
-        [authApiSlice.reducerPath]: authApiSlice.reducer
+        [apiSlice.reducerPath]: apiSlice.reducer
     },
     middleware: getDefaultMiddleware => {
         return getDefaultMiddleware().concat(authApiSlice.middleware)
