@@ -11,7 +11,8 @@ const baseQuery = fetchBaseQuery({
         }
 
         return headers
-    }
+    },
+    tagTypes: ['Post']
 })
 
 const baseQueryWithReauth = async (args, api, extraOptions) => {

@@ -7,6 +7,8 @@ import store from './app/store.js'
 import RootLayout from './layouts/RootLayout.jsx'
 import Login from './features/auth/Login.jsx'
 import Register from './features/auth/Register.jsx'
+import PostsList from './features/posts/PostsList.jsx'
+import PostById from './features/posts/PostById.jsx'
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -14,6 +16,8 @@ const router = createBrowserRouter(
       <Route index element={<p>hi this is main page</p>} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
+      <Route path='/post' element={<PostsList />} />
+      <Route path='/post/:postId' element={<PostById />} />
     </Route>
   )
 )
