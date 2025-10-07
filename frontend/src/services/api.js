@@ -4,7 +4,7 @@ const baseQuery = fetchBaseQuery({
     baseUrl: "http://localhost:3500/api",
     credentials: "include",
     prepareHeaders: (headers, { getState }) => {
-        const token = getState().auth.refreshToken
+        const token = getState().auth.accessToken
 
         if (token) {
             headers.set("authorization", `Bearer ${token}`)
@@ -16,10 +16,10 @@ const baseQuery = fetchBaseQuery({
 })
 
 const baseQueryWithReauth = async (args, api, extraOptions) => {
-    const result = baseQuery(args, api, extraOptions)
+    const result = await baseQuery(args, api, extraOptions)
 
-    if (result?.error?.Status === "401") {
-        const refreshResult = baseQuery('/auth/refresh', api, extraOptions)
+    if (result?.error?.status === "401") {
+        const refreshResult = await baseQuery('/auth/refresh', api, extraOptions)
 
         console.log(refreshResult)
 
@@ -30,6 +30,7 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
 
             result = baseQuery(args, api, extraOptions)
         } else {
+            console.log("logging out")
             api.dispatch(logOut())
         }
     }
