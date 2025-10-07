@@ -2,9 +2,11 @@ import React, { useState } from 'react'
 import { useLoginMutation } from './authApi'
 import { useDispatch } from 'react-redux'
 import { setCredentials } from './authSlice'
+import { useNavigate } from 'react-router-dom'
 
 const Login = () => {
     const dispatch = useDispatch()
+    const navigate = useNavigate()
 
     const [email, setEmail] = useState('')
     const [password, setPassword] = useState('')
@@ -16,7 +18,7 @@ const Login = () => {
         try {
             const res = await login({ email, password })
             dispatch(setCredentials({ user: res.data.user, accessToken: res.data.accessToken }))
-            console.log(res)
+            navigate("/post")
         } catch (error) {
             console.log(error)
         }

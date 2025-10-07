@@ -16,7 +16,13 @@ export const authApi = api.injectEndpoints({
                 body: { ...credentials }
             })
         }),
+        refresh: builder.mutation({
+            query: () => ({
+                url: "/auth/user/token",
+                method: "GET",
+            })
+        })
     })
 })
 
-export const { useLoginMutation, useRegisterMutation } = authApi
+export const { useLoginMutation, useRegisterMutation, useRefreshMutation } = authApi

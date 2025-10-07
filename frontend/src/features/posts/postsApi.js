@@ -4,8 +4,7 @@ const postsApi = api.injectEndpoints({
     endpoints: builder => ({
         getAllPosts: builder.query({
             query: () => "/post",
-            transformResponse: (res) => {
-                console.log(res)
+            transformResponse: (res) => { 
                 return res.posts
             },
             providedTags: (result = [], error, arg) => {
@@ -19,7 +18,6 @@ const postsApi = api.injectEndpoints({
         getPostById: builder.query({
             query: (postId) => `/post/${postId}`,
             transformResponse: res => {
-                console.log(res)
                 return res.post
             },
             providesTags: (result, error, postId) => [{ type: "Post", id: postId }]
