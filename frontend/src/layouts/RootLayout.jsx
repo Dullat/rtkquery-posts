@@ -2,7 +2,7 @@ import { Outlet, NavLink } from "react-router-dom"
 import useAuthInitializer from "../services/useAuthInitializer"
 
 const RootLayout = () => {
-    // useAuthInitializer()
+    useAuthInitializer()
     return (
         <div>
             <header>

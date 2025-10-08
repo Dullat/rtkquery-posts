@@ -4,7 +4,7 @@ const postsApi = api.injectEndpoints({
     endpoints: builder => ({
         getAllPosts: builder.query({
             query: () => "/post",
-            transformResponse: (res) => { 
+            transformResponse: (res) => {
                 return res.posts
             },
             providedTags: (result = [], error, arg) => {
@@ -21,11 +21,43 @@ const postsApi = api.injectEndpoints({
                 return res.post
             },
             providesTags: (result, error, postId) => [{ type: "Post", id: postId }]
-        })
+        }),
+        patchReaction: builder.mutation({
+            query: ({ postId, reaction, operationType, userId }) => ({
+                url: "/post/reaction",
+                method: "PATCH",
+                body: { postId, reaction, operationType, userId }
+            }),
+            async onQueryStarted({ postId, userId, reaction, operationType }, { dispatch, queryFulfilled }) {
+                const patchResult = dispatch(
+                    postsApi.util.updateQueryData('getAllPosts', undefined, draft => {
+                        const post = draft.find(p => p._id === postId)
+                        if (post) {
+                            const currentReactions = post.reactions[reaction]
+                            if (!currentReactions.includes(userId) && operationType === "add-reaction") {
+                                currentReactions.push(userId)
+                            } else if (currentReactions.includes(userId) && operationType === "remove-reaction") {
+                                const index = currentReactions.indexOf(userId)
+                                if (index !== -1) {
+                                    currentReactions.splice(index, 1)
+                                }
+                            }
+                        }
+                    })
+                )
+
+                try {
+                    await queryFulfilled
+                } catch {
+                    patchResult.undo()
+                }
+            }
+        }),
     })
 })
 
 export const {
     useGetAllPostsQuery,
-    useGetPostByIdQuery
+    useGetPostByIdQuery,
+    usePatchReactionMutation
 } = postsApi
