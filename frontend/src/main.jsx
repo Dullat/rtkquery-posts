@@ -1,4 +1,5 @@
 import { StrictMode } from 'react'
+import "./index.css"
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, createRoutesFromElements, RouterProvider, Route } from 'react-router-dom'
 import { Provider } from 'react-redux'
@@ -9,6 +10,7 @@ import Login from './features/auth/Login.jsx'
 import Register from './features/auth/Register.jsx'
 import PostsList from './features/posts/PostsList.jsx'
 import PostById from './features/posts/PostById.jsx'
+import CreatePost, { createPostAction } from './features/posts/CreatePost.jsx'
 
 const router = createBrowserRouter(
   createRoutesFromElements(
@@ -18,6 +20,7 @@ const router = createBrowserRouter(
       <Route path="/register" element={<Register />} />
       <Route path='/post' element={<PostsList />} />
       <Route path='/post/:postId' element={<PostById />} />
+      <Route path='/post/create' element={<CreatePost />} action={createPostAction}/>
     </Route>
   )
 )

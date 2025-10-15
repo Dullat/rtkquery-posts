@@ -53,11 +53,19 @@ const postsApi = api.injectEndpoints({
                 }
             }
         }),
+        createPost: builder.mutation({
+            query: (post) => ({
+                url: "/post",
+                method: "POST",
+                body: {...post}
+            })
+        })
     })
 })
 
 export const {
     useGetAllPostsQuery,
     useGetPostByIdQuery,
-    usePatchReactionMutation
+    usePatchReactionMutation,
+    useCreatePostMutation
 } = postsApi
