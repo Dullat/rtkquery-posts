@@ -1,15 +1,19 @@
 import { useEffect } from 'react'
-import { useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { useGetPostByIdQuery } from './postsApi'
 import ReactionButtons from './ReactionButtons'
+import { selectCurrentUser } from '../auth/authSlice'
+import { useSelector } from 'react-redux'
 
 const PostById = () => {
-    const {postId} = useParams()
+    const { postId } = useParams()
     const { data: post, isLoading, isError, error, isSuccess } = useGetPostByIdQuery(postId)
+
+    const user = useSelector(selectCurrentUser)
 
     useEffect(() => {
         if (isSuccess) {
-            console.log(post)
+            console.log(post, user._id)
         }
     })
 
@@ -17,7 +21,7 @@ const PostById = () => {
         console.log(reactionType)
     }
 
-    if(!isSuccess) return (<p>loading</p>)
+    if (!isSuccess) return (<p>loading</p>)
     return (
         <div>
             <h2>{post.title}</h2>
@@ -32,7 +36,7 @@ const PostById = () => {
             </div>
 
             <div>
-                <ReactionButtons post={post}/>
+                <ReactionButtons post={post} />
             </div>
 
             <div>
@@ -41,6 +45,12 @@ const PostById = () => {
             <div>
                 <small>Updated: {new Date(post.updatedAt).toLocaleString()}</small>
             </div>
+
+            {
+                user._id === post.author._id && (
+                    <Link to={`/post/edit/${postId}`}>edit</Link>
+                )
+            }
         </div>
     );
 }

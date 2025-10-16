@@ -62,6 +62,14 @@ const postsApi = api.injectEndpoints({
                 body: { ...post }
             }),
             invalidatesTags: [{ type: "Post", id: "LIST" }]
+        }),
+        updatePost: builder.mutation({
+            query: (post) => ({
+                url: "/post",
+                method: "PATCH",
+                body: { ...post }
+            }),
+            invalidatesTags: (result, error, post) => [{ type: "Post", id: post.postId }]
         })
     })
 })
@@ -70,5 +78,6 @@ export const {
     useGetAllPostsQuery,
     useGetPostByIdQuery,
     usePatchReactionMutation,
-    useCreatePostMutation
+    useCreatePostMutation,
+    useUpdatePostMutation
 } = postsApi
