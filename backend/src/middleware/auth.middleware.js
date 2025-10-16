@@ -11,17 +11,24 @@ const authUserMiddleware = async (req, res, next) => {
     const accessToken = req.cookies.accessToken || req.headers.authorization?.replace("Bearer ", "")
 
     if (!accessToken) {
-        throw new BadRequestError("No token provided")
+        return next(new BadRequestError("No token provided"))
     }
 
     try {
         const decoded = jwt.verify(accessToken, process.env.JWT_SECRET)
-        console.log(decoded)
+
         const user = await userModel.findById(decoded.userId)
+        if(!user){
+            return next(new BadRequestError("No user found..."))
+        }
+
         req.userId = user._id
         next()
     } catch (error) {
-        console.log(error)
+        console.log(error, "this was error", error.name)
+        if(error.name === "TokenExpiredError"){
+            throw new UnauthorizedError("Token expired")
+        }
         throw new Error("something went wrong")
     }
 }
