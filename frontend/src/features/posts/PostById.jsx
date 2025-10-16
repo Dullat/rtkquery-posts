@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useParams } from 'react-router-dom'
 import { useGetPostByIdQuery } from './postsApi'
+import ReactionButtons from './ReactionButtons'
 
 const PostById = () => {
     const {postId} = useParams()
@@ -31,12 +32,7 @@ const PostById = () => {
             </div>
 
             <div>
-                <strong>Reactions:</strong>
-                <div>
-                    <button onClick={() => onReact('heart')}>❤️ {post.reactions.heart.length}</button>
-                    <button onClick={() => onReact('rocket')}>🚀 {post.reactions.rocket.length}</button>
-                    <button onClick={() => onReact('thumbsup')}>👍 {post.reactions.thumbsup.length}</button>
-                </div>
+                <ReactionButtons post={post}/>
             </div>
 
             <div>

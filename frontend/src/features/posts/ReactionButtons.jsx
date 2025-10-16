@@ -23,7 +23,7 @@ const ReactionButtons = ({ post }) => {
     return (
         <div>
             <strong>Reactions:</strong>
-            <div className="flex flex-col gap-2">
+            <div className="flex flex-col gap-2 *:flex *:gap-2 *:items-center">
                 <div className="flex items-center gap-2">
                     <button onClick={() => onReact('heart', 'add-reaction')}>❤️ Up-vote</button>
                     <p>❤️ {post.reactions.heart.length}</p>

@@ -51,14 +51,17 @@ const postsApi = api.injectEndpoints({
                 } catch {
                     patchResult.undo()
                 }
-            }
+            },
+            invalidatesTags: (result, error, { postId }) => [{ type: "Post", id: postId }] // this invalidates both getById and getAllPosts but getAllPosts wont refetch again 
+            // coz we updated the cache manually , if rtk sees cache is updated optimistically it does not refetch
         }),
         createPost: builder.mutation({
             query: (post) => ({
                 url: "/post",
                 method: "POST",
-                body: {...post}
-            })
+                body: { ...post }
+            }),
+            invalidatesTags: [{ type: "Post", id: "LIST" }]
         })
     })
 })
