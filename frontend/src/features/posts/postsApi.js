@@ -7,9 +7,10 @@ const postsApi = api.injectEndpoints({
             transformResponse: (res) => {
                 return res.posts
             },
-            providedTags: (result = [], error, arg) => {
-                return result ? [...result.map(({ _id }) => ({ type: "Post", id: _id })),
-                { type: "Post", id: "LIST" }
+            providesTags: (result = [], error, arg) => {
+                return result ? [
+                    //...result.map(({ _id }) => ({ type: "Post", id: _id })),
+                    { type: "Post", id: "LIST" }
                 ] : [
                     { type: "Post", id: "LIST" }
                 ]
@@ -52,8 +53,7 @@ const postsApi = api.injectEndpoints({
                     patchResult.undo()
                 }
             },
-            invalidatesTags: (result, error, { postId }) => [{ type: "Post", id: postId }] // this invalidates both getById and getAllPosts but getAllPosts wont refetch again 
-            // coz we updated the cache manually , if rtk sees cache is updated optimistically it does not refetch
+            invalidatesTags: (result, error, { postId }) => [{ type: "Post", id: postId }] 
         }),
         createPost: builder.mutation({
             query: (post) => ({
@@ -69,7 +69,22 @@ const postsApi = api.injectEndpoints({
                 method: "PATCH",
                 body: { ...post }
             }),
-            invalidatesTags: (result, error, post) => [{ type: "Post", id: post.postId }]
+            invalidatesTags: (result, error, post) => [{ type: "Post", id: post.postId }, { type: "Post", id: "LIST" }]
+        }),
+        deletePost: builder.mutation({
+            query: (postId) => {
+                return {
+                    url: "/post",
+                    method: "DELETE",
+                    body: { postId }
+                }
+            },
+            invalidatesTags: (result, error, postId) => {
+                return [
+                    { type: "Post", id: postId },
+                    { type: "Post", id: "LIST" }
+                ]
+            }
         })
     })
 })
@@ -79,5 +94,6 @@ export const {
     useGetPostByIdQuery,
     usePatchReactionMutation,
     useCreatePostMutation,
-    useUpdatePostMutation
+    useUpdatePostMutation,
+    useDeletePostMutation
 } = postsApi

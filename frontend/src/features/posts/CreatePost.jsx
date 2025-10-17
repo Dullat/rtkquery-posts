@@ -1,4 +1,4 @@
-import { Form } from "react-router-dom"
+import { Form, redirect } from "react-router-dom"
 import { useCreatePostMutation } from './postsApi'
 import { api } from '../../services/api'
 import store from "../../app/store"
@@ -18,8 +18,10 @@ export const createPostAction = async ({ request }) => {
     const post = { title, content, tags: tagsArray }
 
     try {
-        const res = await store.dispatch(api.endpoints.createPost.initiate(post))
+        const res = await store.dispatch(api.endpoints.createPost.initiate(post)).unwrap()
+        await new Promise(resolve => setTimeout(resolve, 50))
         console.log(res.data, res)
+        return redirect("/post")
     } catch (error) {
         console.log(error)
     }

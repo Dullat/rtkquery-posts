@@ -13,7 +13,7 @@ const baseQuery = fetchBaseQuery({
 
         return headers
     },
-    tagTypes: ['Post']
+    // tagTypes: ['Post']
 })
 
 const baseQueryWithReauth = async (args, api, extraOptions) => {
@@ -39,5 +39,6 @@ const baseQueryWithReauth = async (args, api, extraOptions) => {
 
 export const api = createApi({
     baseQuery: baseQueryWithReauth,
+    tagTypes: ['Post'],
     endpoints: (builder) => ({})
 })

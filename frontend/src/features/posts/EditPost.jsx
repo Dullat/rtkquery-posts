@@ -1,5 +1,5 @@
 import React from 'react'
-import { Form, useLoaderData } from 'react-router-dom'
+import { Form, redirect, useLoaderData } from 'react-router-dom'
 import store from "../../app/store"
 import { api } from "../../services/api"
 
@@ -16,6 +16,7 @@ export const updatePostAction = async ({ request, params }) => {
     const formData = await request.formData()
     const title = formData.get("title")
     const content = formData.get("content")
+    const intent = formData.get("intent")
     // const rawTags = formData.get("tags")
 
     // let tagsArray = []
@@ -24,11 +25,22 @@ export const updatePostAction = async ({ request, params }) => {
     //     tagsArray = rawTags.split(/[\s,]+/).filter(tag => tag.trim() !== "")
     // }
 
-    const post = { title, content, postId: params.postId}
+    if (intent === "delete") {
+        try {
+            const res = await store.dispatch(api.endpoints.deletePost.initiate(params.postId)).unwrap()
+            console.log(res.data)
+            return redirect("/post")
+        } catch (error) {
+            console.log(error)
+        }
+    }
+
+    const post = { title, content, postId: params.postId }
 
     try {
         const res = await store.dispatch(api.endpoints.updatePost.initiate(post))
         console.log(res.data, res)
+        return redirect("/post")
     } catch (error) {
         console.log(error)
     }
@@ -49,13 +61,14 @@ const EditPost = () => {
                 </div>
                 <div>
                     <label htmlFor="content">Content</label>
-                    <textarea name="content" rows={4} type="text" required defaultValue={post.content}/>
+                    <textarea name="content" rows={4} type="text" required defaultValue={post.content} />
                 </div>
                 <div>
                     <label htmlFor="tags">Content</label>
-                    <textarea name="tags" id="tags" rows={4} type="text" placeholder='#trending #new #2026' defaultValue={post.tags} disabled/>
+                    <textarea name="tags" id="tags" rows={4} type="text" placeholder='#trending #new #2026' defaultValue={post.tags} disabled />
                 </div>
                 <button type='submit'>update post</button>
+                <button type='submit' name='intent' value='delete'>delete</button>
             </Form>
         </div>
     )
