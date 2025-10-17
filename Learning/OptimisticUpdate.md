@@ -1,16 +1,6 @@
 
 
 
-**Thumb Rule:**
-
-| Cache                | Is active? | Was updated optimistically? | Is invalidated? | Will refetch now?   | Why                                   |
-| -------------------- | ---------- | --------------------------- | --------------- | ------------------- | ------------------------------------- |
-| `getAllPosts`        | ✅          | ✅                           | ✅               | ❌                   | Already up-to-date (optimistic patch) |
-| `getPostById("123")` | ❌          | ❌                           | ✅               | ❌ (not mounted yet) | Not active yet                        |
-
----
-
-
 
 # 🧭 RTK Query Cache, Invalidation & Optimistic Updates
 
