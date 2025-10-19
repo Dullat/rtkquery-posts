@@ -3,6 +3,15 @@ import { useGetAllPostsQuery } from './postsApi'
 import { Link } from 'react-router-dom'
 import ReactionButtons from './ReactionButtons'
 
+const PostItem = React.memo(({ post }) => (
+    <li key={post._id} className=''>
+        <p>{post.title}</p>
+        <p>{post.content}</p>
+        <ReactionButtons post={post} />
+        <Link to={`${post._id}`}>visit</Link>
+    </li>
+))
+
 const PostsList = () => {
     const { data: posts, isLoading, isError, error, isSuccess } = useGetAllPostsQuery()
 
@@ -12,12 +21,7 @@ const PostsList = () => {
             <ul className='flex flex-col gap-4'>
                 {
                     isSuccess && posts.map(post => (
-                        <li key={post._id} className=''>
-                            <p>{post.title}</p>
-                            <p>{post.content}</p>
-                            <ReactionButtons post={post} />
-                            <Link to={`${post._id}`}>visit</Link>
-                        </li>
+                        <PostItem key={post._id} post={post} />
                     ))
                 }
             </ul>
